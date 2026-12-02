@@ -46,6 +46,7 @@ export const singboxCaps = (
     singboxApi: !!api,
     tools: !!api,
     backendEvents: !!api,
+    tailscaleServe: variant === 'moonfruit' && apiVersion >= 3,
     tailscale: !!api && apiVersion >= 3,
     openvpn: !!api && apiVersion >= 3,
     openconnect: !!api && apiVersion >= 3,

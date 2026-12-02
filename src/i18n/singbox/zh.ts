@@ -1,6 +1,23 @@
 import type { singboxEn } from './en'
 
 export const singboxZh: typeof singboxEn = {
+  serveRules: 'Serve 规则',
+  serveAdd: '添加规则',
+  serveAddPath: '添加路径',
+  serveCopy: '复制访问地址',
+  serveEdit: '编辑规则',
+  serveRemove: '删除 {listener}？',
+  servePath: '挂载路径',
+  serveTarget: '转发目标',
+  serveLoopback: '填写带端口的回环地址。配置了 detour 时，回环地址相对于该拨号出口。',
+  serveEmpty: '暂无 Serve 规则',
+  serveTlsHint: '本节点终止 TLS，将解密后的数据通过 TCP 转发到目标。',
+  serveConflict: '监听端口或路径已被占用。请编辑已有规则，或选择其他端口或路径。',
+  serveStale: '规则已在其他位置更改。请核对更新后的列表再操作。',
+  serveChanged: '更改已生效，刷新列表失败。',
+  servePersistence:
+    '规则保存在当前 Tailscale profile。endpoint 启动时会重新应用 sing-box 配置文件中声明的规则。',
+  serveLoading: '正在读取 Serve 规则',
   singboxApi: 'sing-box API',
   singboxApiConnected: '已连接（API 版本 {version}）',
   singboxApiUnauthorized: '未授权：API service 的 secret 需要与 Clash API 的 secret 一致',

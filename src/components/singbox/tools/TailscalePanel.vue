@@ -93,6 +93,14 @@
         </button>
       </div>
 
+      <TailscaleServePanel
+        v-if="endpoint.self && can('tailscaleServe')"
+        :key="JSON.stringify([activeBackend?.uuid, endpoint.tag, endpoint.self.stableID])"
+        :endpoint-tag="endpoint.tag"
+        :dns-name="endpoint.self.dnsName"
+        :show-endpoint="endpoints.length > 1"
+      />
+
       <template
         v-for="user in visiblePeerGroups(endpoint)"
         :key="user.id"
@@ -205,6 +213,9 @@
 </template>
 
 <script setup lang="ts">
+import { can } from '@/assembly/backend'
+import { activeBackend } from '@/store/setup'
+import TailscaleServePanel from './TailscaleServePanel.vue'
 import { toolErrorMessage } from '@/assembly/singbox/tools/common'
 import {
   expiryState,

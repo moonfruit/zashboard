@@ -1,4 +1,23 @@
 export const singboxEn = {
+  serveRules: 'Serve rules',
+  serveAdd: 'Add rule',
+  serveAddPath: 'Add path',
+  serveCopy: 'Copy address',
+  serveEdit: 'Edit rule',
+  serveRemove: 'Remove {listener}?',
+  servePath: 'Mount path',
+  serveTarget: 'Forward to',
+  serveLoopback:
+    'Use a loopback host with an explicit port. With a detour, loopback is relative to that dialer.',
+  serveEmpty: 'No Serve rules.',
+  serveTlsHint: 'This node terminates TLS and forwards the decrypted TCP stream.',
+  serveConflict:
+    'This listener or path is already in use. Edit the existing rule or choose another port or path.',
+  serveStale: 'This rule changed elsewhere. Check the updated list before trying again.',
+  serveChanged: 'Change applied. Could not refresh the list.',
+  servePersistence:
+    'Rules are saved in this Tailscale profile. Rules declared in the sing-box configuration are reapplied when the endpoint starts.',
+  serveLoading: 'Loading Serve rules',
   singboxApi: 'sing-box API',
   singboxApiConnected: 'Connected (API version {version})',
   singboxApiUnauthorized: 'Unauthorized: the API service secret must match the Clash API secret',

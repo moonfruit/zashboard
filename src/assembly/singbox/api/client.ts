@@ -28,11 +28,11 @@ const headers =
     return next(request)
   }
 
+export const serviceTransport = (endpoint: SingboxEndpoint) =>
+  createGrpcWebTransport({ baseUrl: endpoint.baseUrl, interceptors: [headers(endpoint.secret)] })
+
 export const createServiceClient = (endpoint: SingboxEndpoint): StartedServiceClient =>
-  createClient(
-    StartedService,
-    createGrpcWebTransport({ baseUrl: endpoint.baseUrl, interceptors: [headers(endpoint.secret)] }),
-  )
+  createClient(StartedService, serviceTransport(endpoint))
 
 let cached: { key: string; client: StartedServiceClient } | undefined
 
