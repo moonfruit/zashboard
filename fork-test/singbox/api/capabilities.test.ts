@@ -7,6 +7,7 @@ const API_CAPS: Cap[] = [
   'tools',
   'backendEvents',
   'tailscale',
+  'tailscaleServe',
   'openvpn',
   'openconnect',
   'ebpfDiagnostics',
@@ -28,6 +29,9 @@ describe('singboxCaps with sing-box API', () => {
     expect(v2.singboxApi).toBe(true)
     expect(v2.tools).toBe(true)
     expect(v2.backendEvents).toBe(true)
+    expect(v2.tailscaleServe).toBe(false)
+    expect(v3.tailscaleServe).toBe(true)
+    expect(singboxCaps('refind', true, { apiVersion: 5 }).tailscaleServe).toBe(false)
     expect(v2.tailscale).toBe(false)
     expect(v3.tailscale).toBe(true)
     expect(v3.openvpn).toBe(true)

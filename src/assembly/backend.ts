@@ -82,6 +82,7 @@ export type Cap =
   | 'singboxApi'
   | 'tools'
   | 'tailscale'
+  | 'tailscaleServe'
   | 'openvpn'
   | 'openconnect'
   | 'ebpfDiagnostics'

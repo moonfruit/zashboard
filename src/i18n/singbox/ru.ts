@@ -1,6 +1,25 @@
 import type { singboxEn } from './en'
 
 export const singboxRu: typeof singboxEn = {
+  serveRules: 'Правила Serve',
+  serveAdd: 'Добавить правило',
+  serveAddPath: 'Добавить путь',
+  serveCopy: 'Скопировать адрес',
+  serveEdit: 'Изменить правило',
+  serveRemove: 'Удалить {listener}?',
+  servePath: 'Путь',
+  serveTarget: 'Адрес назначения',
+  serveLoopback:
+    'Укажите адрес обратной петли и порт. При использовании detour адрес относится к выбранному выходу.',
+  serveEmpty: 'Правил Serve пока нет.',
+  serveTlsHint: 'Узел завершает TLS и пересылает расшифрованный поток по TCP.',
+  serveConflict:
+    'Порт или путь уже занят. Измените существующее правило либо выберите другой порт или путь.',
+  serveStale: 'Правило было изменено в другом месте. Проверьте обновлённый список.',
+  serveChanged: 'Изменение применено. Не удалось обновить список.',
+  servePersistence:
+    'Правила сохраняются в текущем профиле Tailscale. При запуске конечной точки правила из конфигурации sing-box применяются повторно.',
+  serveLoading: 'Загрузка правил Serve',
   singboxApi: 'sing-box API',
   singboxApiConnected: 'Подключено (версия API {version})',
   singboxApiUnauthorized: 'Нет доступа: secret API service должен совпадать с secret Clash API',

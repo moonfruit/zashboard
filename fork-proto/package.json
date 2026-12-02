@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "generate": "buf generate",
-    "sync": "cp \"${SINGBOX_SRC:-../../../go/mod/sing-box}/daemon/started_service.proto\" proto/daemon/ && git -C \"${SINGBOX_SRC:-../../../go/mod/sing-box}\" rev-parse HEAD > proto/SOURCE"
+    "sync": "cp \"${SINGBOX_SRC:-../../../go/mod/sing-box}/daemon/started_service.proto\" proto/daemon/ && git -C \"${SINGBOX_SRC:-../../../go/mod/sing-box}\" rev-parse HEAD > proto/SOURCE && pnpm run sync:serve",
+    "sync:serve": "cp \"${SINGBOX_SRC:-../../../go/mod/sing-box}/daemon/tailscale_serve.proto\" proto/daemon/ && git -C \"${SINGBOX_SRC:-../../../go/mod/sing-box}\" rev-parse HEAD > proto/SERVE_SOURCE"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.72.0",
