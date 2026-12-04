@@ -9,6 +9,7 @@ import {
   type Interceptor,
 } from '@connectrpc/connect'
 import { createGrpcWebTransport } from '@connectrpc/connect-web'
+import { createAsyncIterable } from '@connectrpc/connect/protocol'
 import { endpointOf, type SingboxEndpoint } from './endpoint'
 import { StartedService } from './gen/daemon/started_service_pb'
 import type { SingboxApiError, SingboxApiInfo } from './state'
@@ -51,14 +52,36 @@ export const api = (): StartedServiceClient => {
   return cached.client
 }
 
-export const serverStream = <I extends DescMessage, O extends DescMessage>(
+export async function* serverStream<I extends DescMessage, O extends DescMessage>(
   method: DescMethodServerStreaming<I, O>,
   request: MessageInitShape<I>,
   signal: AbortSignal,
-) =>
-  wsServerStream(activeEndpoint(), method, request, signal, {
-    headers: { 'accept-language': language.value },
-  })
+) {
+  if (signal.aborted) return
+  const endpoint = activeEndpoint()
+  let opened = false
+  try {
+    yield* wsServerStream(endpoint, method, request, signal, {
+      headers: { 'accept-language': language.value },
+      onOpen: () => {
+        opened = true
+      },
+    })
+    return
+  } catch (error) {
+    if (signal.aborted) return
+    if (opened) throw error
+  }
+
+  const response = await serviceTransport(endpoint).stream(
+    method,
+    signal,
+    undefined,
+    undefined,
+    createAsyncIterable([request]),
+  )
+  yield* response.message
+}
 
 export const toApiError = (error: unknown): SingboxApiError => {
   const code = ConnectError.from(error).code

@@ -4,6 +4,7 @@ import {
   StartedService,
 } from '@/assembly/singbox/api/gen/daemon/started_service_pb'
 import {
+  CONNECT_TIMEOUT_MS,
   encodeDataFrame,
   encodeHeaders,
   FINISH_SEND,
@@ -261,7 +262,7 @@ describe('wsServerStream', () => {
       })
       const first = iterator.next().catch((e: unknown) => e)
 
-      await vi.advanceTimersByTimeAsync(4999)
+      await vi.advanceTimersByTimeAsync(CONNECT_TIMEOUT_MS - 1)
       expect(sockets[0].closed).toBe(false)
       await vi.advanceTimersByTimeAsync(1)
 

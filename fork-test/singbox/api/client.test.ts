@@ -4,6 +4,7 @@ import { wsServerStream } from '@/assembly/singbox/api/websocket'
 import { language } from '@/store/settings'
 import { backendList, setActiveBackend } from '@/store/setup'
 import { createClient } from '@connectrpc/connect'
+import { createGrpcWebTransport } from '@connectrpc/connect-web'
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 
 vi.mock('@connectrpc/connect', async (importOriginal) => {
@@ -51,7 +52,8 @@ describe('probe', () => {
 })
 
 describe('serverStream', () => {
-  it('passes Accept-Language to the websocket transport', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
     backendList.value = [
       {
         type: 'clash',
@@ -65,16 +67,68 @@ describe('serverStream', () => {
     ]
     setActiveBackend('a')
     language.value = 'zh' as typeof language.value
+  })
 
+  const method = StartedService.method.subscribeClashMode
+
+  it('uses only websocket when the subscription succeeds', async () => {
+    vi.mocked(wsServerStream).mockImplementation(async function* () {
+      yield { $typeName: 'daemon.ClashMode', mode: 'Rule' }
+    })
     const signal = new AbortController().signal
-    serverStream(StartedService.method.subscribeClashMode, {}, signal)
+    const stream = serverStream(StartedService.method.subscribeClashMode, {}, signal)
 
+    expect((await stream.next()).value).toMatchObject({ mode: 'Rule' })
+    expect((await stream.next()).done).toBe(true)
+    expect(createGrpcWebTransport).not.toHaveBeenCalled()
     expect(wsServerStream).toHaveBeenCalledWith(
       { baseUrl: 'http://127.0.0.1:9090', secret: 'pw' },
       StartedService.method.subscribeClashMode,
       {},
       signal,
-      { headers: { 'accept-language': 'zh' } },
+      { headers: { 'accept-language': 'zh' }, onOpen: expect.any(Function) },
     )
+  })
+
+  it('opens a streaming POST after a failed websocket handshake', async () => {
+    vi.mocked(wsServerStream).mockImplementation(() => {
+      throw new Error('handshake rejected')
+    })
+    const post = vi.fn().mockResolvedValue({ message: [{ mode: 'Rule' }, { mode: 'Global' }] })
+    vi.mocked(createGrpcWebTransport).mockReturnValue({ unary: vi.fn(), stream: post })
+    const signal = new AbortController().signal
+    const stream = serverStream(method, {}, signal)
+    expect((await stream.next()).value).toMatchObject({ mode: 'Rule' })
+    expect((await stream.next()).value).toMatchObject({ mode: 'Global' })
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      method,
+      signal,
+      undefined,
+      undefined,
+      expect.anything(),
+    )
+  })
+
+  it('propagates errors after upgrade without replaying the RPC', async () => {
+    vi.mocked(wsServerStream).mockImplementation(
+      (_endpoint, _method, _request, _signal, options) => {
+        options?.onOpen?.()
+        throw new Error('RPC rejected')
+      },
+    )
+    await expect(serverStream(method, {}, new AbortController().signal).next()).rejects.toThrow(
+      'RPC rejected',
+    )
+    expect(createGrpcWebTransport).not.toHaveBeenCalled()
+  })
+
+  it('does not fall back when canceled during the handshake', async () => {
+    const controller = new AbortController()
+    vi.mocked(wsServerStream).mockImplementation(() => {
+      controller.abort()
+      throw new Error('closed')
+    })
+    expect((await serverStream(method, {}, controller.signal).next()).done).toBe(true)
+    expect(createGrpcWebTransport).not.toHaveBeenCalled()
   })
 })
