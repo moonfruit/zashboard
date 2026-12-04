@@ -100,9 +100,10 @@ export const statusError = (metadata: Record<string, string>): ConnectError | un
 
 const defaultSocket: SocketFactory = (url, protocols) => new WebSocket(url, protocols)
 
-export const CONNECT_TIMEOUT_MS = 5000
+export const CONNECT_TIMEOUT_MS = 3000
 
 export type StreamOptions = {
+  onOpen?: () => void
   createSocket?: SocketFactory
   headers?: Record<string, string>
   connectTimeoutMs?: number
@@ -114,6 +115,7 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
   request: MessageInitShape<I>,
   signal: AbortSignal,
   {
+    onOpen,
     createSocket = defaultSocket,
     headers: extraHeaders = {},
     connectTimeoutMs = CONNECT_TIMEOUT_MS,
@@ -150,6 +152,8 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
 
   socket.binaryType = 'arraybuffer'
   socket.onopen = () => {
+    if (finished || signal.aborted) return
+    onOpen?.()
     clearTimeout(connectTimer)
 
     const headers: Record<string, string> = {
