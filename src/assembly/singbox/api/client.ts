@@ -59,18 +59,21 @@ export async function* serverStream<I extends DescMessage, O extends DescMessage
 ) {
   if (signal.aborted) return
   const endpoint = activeEndpoint()
-  let opened = false
+  let canRetryWithPost = true
   try {
     yield* wsServerStream(endpoint, method, request, signal, {
       headers: { 'accept-language': language.value },
       onOpen: () => {
-        opened = true
+        canRetryWithPost = false
+      },
+      onEarlyDisconnect: () => {
+        if (method.name.startsWith('Subscribe')) canRetryWithPost = true
       },
     })
     return
   } catch (error) {
     if (signal.aborted) return
-    if (opened) throw error
+    if (!canRetryWithPost) throw error
   }
 
   const response = await serviceTransport(endpoint).stream(
