@@ -90,7 +90,7 @@ export const proxySnapshot = () => {
       icon: '',
     }
   }
-  return { proxies, providers: [] }
+  return { proxies, providers: [], groupOrder: groups.map((group) => group.tag) }
 }
 
 export const testOutbound = async (name: string, timeout: number) => {

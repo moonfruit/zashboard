@@ -24,14 +24,14 @@ export const fetchProxies = async () => {
   if (backendProbe.value?.status === 'failed') return
   const nowTime = ++fetchTime
 
-  const { proxies, providers } = await driver().proxies.fetch()
+  const { proxies, providers, groupOrder } = await driver().proxies.fetch()
 
   if (fetchTime !== nowTime) {
     return
   }
 
   const standalone = can('officialSingboxApi')
-  const sortIndex = standalone ? [] : (proxies[GLOBAL]?.all ?? [])
+  const sortIndex = standalone ? (groupOrder ?? []) : (proxies[GLOBAL]?.all ?? [])
   const allProviderProxies: Record<string, Proxy> = {}
 
   for (const provider of providers) {
