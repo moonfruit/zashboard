@@ -97,6 +97,7 @@ export const renderRoutes = computed(() =>
   Object.values(ROUTE_NAME).filter((r) => {
     if (r === ROUTE_NAME.setup) return false
     if (!splitOverviewPage.value && r === ROUTE_NAME.overview) return false
+    if (r === ROUTE_NAME.rules && can('officialSingboxApi')) return false
     if (r === ROUTE_NAME.tools && !can('tools')) return false
     return true
   }),

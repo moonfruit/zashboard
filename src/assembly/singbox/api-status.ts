@@ -1,5 +1,11 @@
 import { computed } from 'vue'
-import { singboxApi, singboxApiError, singboxApiModule, type SingboxApiError } from './api/state'
+import {
+  singboxApi,
+  singboxApiError,
+  singboxApiModule,
+  standalone,
+  type SingboxApiError,
+} from './api/state'
 import { singboxVariant } from './variant'
 
 export type SingboxApiStatus =
@@ -22,7 +28,9 @@ const isReconnecting = () => {
 }
 
 export const singboxApiStatus = computed<SingboxApiStatus | undefined>(() => {
-  if (singboxVariant.value !== 'moonfruit') return undefined
+  if (!standalone.value && singboxVariant.value !== 'moonfruit') return undefined
+  if (standalone.value && singboxApiError.value)
+    return { state: 'failed', reason: singboxApiError.value }
   if (singboxApi.value) {
     if (isReconnecting()) return { state: 'reconnecting' }
     return { state: 'connected', apiVersion: singboxApi.value.apiVersion }

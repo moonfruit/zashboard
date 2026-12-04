@@ -8,6 +8,7 @@ import {
   singboxApiError,
   singboxApiModule,
   singboxRuntime,
+  standalone,
   type SingboxApiError,
 } from './state'
 
@@ -22,15 +23,21 @@ let restart: (() => unknown) | undefined
 let disabled: { uuid: string; reason: SingboxApiError } | undefined
 let recovered: { uuid: string; runtime: Runtime; result: Success } | undefined
 
-watch(activeBackend, () => {
-  disabled = undefined
-})
+watch(
+  activeBackend,
+  () => {
+    disabled = undefined
+    clearTimeout(retryTimer)
+    generation++
+  },
+  { flush: 'sync' },
+)
 
 export const onSingboxApiRestart = (hook: () => unknown) => {
   restart = hook
 }
 
-const apply = (runtime: Runtime, result: Success) => {
+export const applySingboxApi = (runtime: Runtime, result: Success) => {
   singboxApiModule.value = runtime
   singboxRuntime.value = {
     startedAt: result.startedAt,
@@ -84,7 +91,7 @@ export const probeSingboxApi = async (backend: Backend) => {
 
   recovered = undefined
   if (reuse) {
-    apply(reuse.runtime, reuse.result)
+    applySingboxApi(reuse.runtime, reuse.result)
     return
   }
 
@@ -93,7 +100,7 @@ export const probeSingboxApi = async (backend: Backend) => {
 
     if (!isCurrent(backend, current)) return
     if (result.ok) {
-      apply(runtime, result)
+      applySingboxApi(runtime, result)
       return
     }
 
@@ -110,6 +117,10 @@ export const fallBackToClash = (reason: SingboxApiError) => {
   const backend = activeBackend.value
 
   if (!backend) return
+  if (standalone.value) {
+    singboxApiError.value = reason
+    return
+  }
   if (reason !== 'unauthorized') disabled = { uuid: backend.uuid, reason }
   singboxApi.value = undefined
   singboxApiError.value = reason

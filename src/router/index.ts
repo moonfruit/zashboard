@@ -96,9 +96,10 @@ router.beforeEach((to, from) => {
 })
 
 router.beforeEach(async (to) => {
-  if (to.name !== ROUTE_NAME.tools || !activeBackend.value) return
+  if (!activeBackend.value || (to.name !== ROUTE_NAME.rules && to.name !== ROUTE_NAME.tools)) return
   await coreReady()
-  if (!can('tools')) return { name: ROUTE_NAME.proxies }
+  if (to.name === ROUTE_NAME.rules && can('officialSingboxApi')) return { name: ROUTE_NAME.proxies }
+  if (to.name === ROUTE_NAME.tools && !can('tools')) return { name: ROUTE_NAME.proxies }
 })
 
 router.afterEach((to) => {
@@ -110,6 +111,14 @@ watch([language, activeBackend], () => {
     setTitleByName(router.currentRoute.value.name)
   })
 })
+
+watch(
+  () => can('officialSingboxApi'),
+  (active) => {
+    if (active && router.currentRoute.value.name === ROUTE_NAME.rules)
+      router.replace({ name: ROUTE_NAME.proxies })
+  },
+)
 
 watch(
   () => can('tools'),

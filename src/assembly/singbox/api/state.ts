@@ -14,13 +14,23 @@ export type SingboxRuntime = {
   connectionsOut: number
 }
 
+export const hasOfficialModes = ref(false)
+export const standalone = ref(false)
 export const singboxApi = shallowRef<SingboxApiInfo>()
 export const singboxApiError = ref<SingboxApiError>()
 export const singboxRuntime = ref<SingboxRuntime>()
 export const singboxApiModule = shallowRef<typeof import('./runtime')>()
 
 export const resetSingboxApi = () => {
+  hasOfficialModes.value = false
+  standalone.value = false
   singboxApi.value = undefined
   singboxApiError.value = undefined
   singboxRuntime.value = undefined
+}
+
+export const requiredRuntime = () => {
+  const runtime = singboxApiModule.value
+  if (!runtime) throw new Error('sing-box API is not loaded')
+  return runtime
 }

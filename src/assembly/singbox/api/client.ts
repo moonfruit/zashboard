@@ -69,12 +69,16 @@ export const toApiError = (error: unknown): SingboxApiError => {
   return 'network'
 }
 
-export const probe = async (endpoint: SingboxEndpoint, timeoutMs = 3000): Promise<ProbeResult> => {
+export const probe = async (
+  endpoint: SingboxEndpoint,
+  timeoutMs = 3000,
+  signal?: AbortSignal,
+): Promise<ProbeResult> => {
   const client = createServiceClient(endpoint)
 
   try {
-    const version = await client.getVersion({}, { timeoutMs })
-    const started = await client.getStartedAt({}, { timeoutMs }).catch(() => undefined)
+    const version = await client.getVersion({}, { timeoutMs, signal })
+    const started = await client.getStartedAt({}, { timeoutMs, signal }).catch(() => undefined)
 
     return {
       ok: true,

@@ -63,9 +63,9 @@ export const startBackendSession = async () => {
     return
   }
 
-  await probeActiveBackend().catch(() => {})
+  const result = await probeActiveBackend().catch(() => false)
 
-  if (token !== sessionToken) return
+  if (result === false || token !== sessionToken) return
 
   fetchConfigs()
   fetchProxies()

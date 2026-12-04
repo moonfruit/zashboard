@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { singboxApiStatus } from '@/assembly/singbox/api-status'
-import type { SingboxApiError } from '@/assembly/singbox/api/state'
+import { standalone, type SingboxApiError } from '@/assembly/singbox/api/state'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -36,6 +36,12 @@ const status = computed(() => {
   }
   if (value.state === 'reconnecting') {
     return { tone: 'text-warning', text: t('singboxApiReconnecting') }
+  }
+  if (standalone.value) {
+    return {
+      tone: 'text-error',
+      text: t(value.reason === 'unauthorized' ? 'unauthorizedTip' : 'backendUnreachable'),
+    }
   }
   return { tone: 'text-error', text: t(FAILURE_KEYS[value.reason]) }
 })
