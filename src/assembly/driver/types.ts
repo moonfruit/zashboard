@@ -27,6 +27,7 @@ export interface Subscription {
 }
 
 export interface ProxiesPayload {
+  groupOrder?: string[]
   proxies: Record<string, Proxy>
   providers: ProxyProvider[]
 }
