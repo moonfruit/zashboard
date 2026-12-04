@@ -104,6 +104,7 @@ export const CONNECT_TIMEOUT_MS = 3000
 
 export type StreamOptions = {
   onOpen?: () => void
+  onEarlyDisconnect?: () => void
   createSocket?: SocketFactory
   headers?: Record<string, string>
   connectTimeoutMs?: number
@@ -116,6 +117,7 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
   signal: AbortSignal,
   {
     onOpen,
+    onEarlyDisconnect,
     createSocket = defaultSocket,
     headers: extraHeaders = {},
     connectTimeoutMs = CONNECT_TIMEOUT_MS,
@@ -125,6 +127,7 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
 
   const frames = new FrameDecoder()
   const items: MessageShape<O>[] = []
+  let receivedMessage = false
   let finished = false
   let failure: ConnectError | undefined
   let wake: (() => void) | undefined
@@ -175,6 +178,7 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
       for (const frame of frames.push(new Uint8Array(event.data as ArrayBuffer))) {
         if (!frame.trailer) {
           items.push(fromBinary(method.output, frame.body))
+          receivedMessage = true
           continue
         }
 
@@ -192,9 +196,12 @@ export async function* wsServerStream<I extends DescMessage, O extends DescMessa
       socket.close()
     }
   }
-  socket.onerror = () => finish(new ConnectError('websocket error', Code.Unavailable))
-  socket.onclose = (event: CloseEvent) =>
-    finish(new ConnectError(event.reason || 'websocket closed', Code.Unavailable))
+  const disconnect = (reason: string) => {
+    if (!finished && !receivedMessage) onEarlyDisconnect?.()
+    finish(new ConnectError(reason, Code.Unavailable))
+  }
+  socket.onerror = () => disconnect('websocket error')
+  socket.onclose = (event: CloseEvent) => disconnect(event.reason || 'websocket closed')
 
   const onAbort = () => {
     finish()

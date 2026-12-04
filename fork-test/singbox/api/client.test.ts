@@ -86,7 +86,11 @@ describe('serverStream', () => {
       StartedService.method.subscribeClashMode,
       {},
       signal,
-      { headers: { 'accept-language': 'zh' }, onOpen: expect.any(Function) },
+      {
+        headers: { 'accept-language': 'zh' },
+        onOpen: expect.any(Function),
+        onEarlyDisconnect: expect.any(Function),
+      },
     )
   })
 
@@ -107,6 +111,26 @@ describe('serverStream', () => {
       undefined,
       expect.anything(),
     )
+  })
+
+  it('retries a subscription closed after upgrade but before the first message', async () => {
+    vi.mocked(wsServerStream).mockImplementation(
+      (_endpoint, _method, _request, _signal, options) => {
+        options?.onOpen?.()
+        options?.onEarlyDisconnect?.()
+        throw new Error('socket closed')
+      },
+    )
+    const post = vi.fn().mockResolvedValue({ message: [{ mode: 'Rule' }] })
+    vi.mocked(createGrpcWebTransport).mockReturnValue({ unary: vi.fn(), stream: post })
+    expect(
+      (await serverStream(method, {}, new AbortController().signal).next()).value,
+    ).toMatchObject({ mode: 'Rule' })
+    expect(post).toHaveBeenCalledTimes(1)
+    await expect(
+      serverStream(StartedService.method.startSTUNTest, {}, new AbortController().signal).next(),
+    ).rejects.toThrow('socket closed')
+    expect(post).toHaveBeenCalledTimes(1)
   })
 
   it('propagates errors after upgrade without replaying the RPC', async () => {

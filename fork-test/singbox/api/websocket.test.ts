@@ -191,6 +191,28 @@ describe('wsServerStream', () => {
     expect((error as ConnectError).code).toBe(Code.Unavailable)
   })
 
+  it.each([false, true])(
+    'signals a transport close only before data (received=%s)',
+    async (received) => {
+      const { sockets, factory } = setup()
+      const onEarlyDisconnect = vi.fn()
+      const iterator = wsServerStream(endpoint, method, {}, new AbortController().signal, {
+        createSocket: factory,
+        onEarlyDisconnect,
+      })
+      let pending = iterator.next()
+      sockets[0].open()
+      if (received) {
+        sockets[0].receive(modeFrame('Rule'))
+        await pending
+        pending = iterator.next()
+      }
+      sockets[0].onclose?.({ reason: '' })
+      await expect(pending).rejects.toMatchObject({ code: Code.Unavailable })
+      expect(onEarlyDisconnect).toHaveBeenCalledTimes(received ? 0 : 1)
+    },
+  )
+
   it('ends quietly on abort', async () => {
     const { sockets, factory } = setup()
     const controller = new AbortController()
