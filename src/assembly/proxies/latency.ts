@@ -34,7 +34,7 @@ const testNodeLatency = (proxyName: string, url: string, timeout: number) => {
 const latencyTestForSingle = async (proxyName: string, url: string, timeout: number) => {
   const now = getNowProxyNodeName(proxyName)
 
-  if (IPv6test.value) {
+  if (IPv6test.value && !can('officialSingboxApi')) {
     try {
       IPv6Map.value[now] = (await testNodeLatency(now, IPV6_TEST_URL, 2000)) > NOT_CONNECTED
     } catch {
@@ -169,7 +169,7 @@ export const proxyGroupLatencyTest = async (proxyGroupName: string) => {
 
   const timeout = Math.max(5000, speedtestTimeout.value)
 
-  if (IPv6test.value) {
+  if (IPv6test.value && !can('officialSingboxApi')) {
     try {
       const ipv6LatencyResult = await driver().proxies.testGroup(
         proxyGroupName,

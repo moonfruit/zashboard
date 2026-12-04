@@ -43,3 +43,8 @@ if (typeof window !== 'undefined') {
     if (document.visibilityState === 'visible') retryAllStreams()
   })
 }
+
+export const outboundsStream = createSharedStream(
+  (signal) => serverStream(StartedService.method.subscribeOutbounds, {}, signal),
+  options,
+)

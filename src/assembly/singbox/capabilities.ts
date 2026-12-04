@@ -5,6 +5,25 @@ export type SingboxApiCaps = {
   apiVersion: number
 }
 
+export const officialSingboxCaps = (
+  version: number,
+  hasModes: boolean,
+): Partial<Record<Cap, boolean>> => ({
+  officialSingboxApi: true,
+  singboxApi: true,
+  tools: true,
+  backendEvents: true,
+  modeSwitch: hasModes,
+  latencyTest: true,
+  nodeLatencyTest: true,
+  connectionsClose: true,
+  extraLogLevels: true,
+  traceLogLevel: true,
+  tailscale: version >= 3,
+  openvpn: version >= 3,
+  openconnect: version >= 3,
+})
+
 export const singboxCaps = (
   variant: SingboxVariant,
   forkOverride: boolean,

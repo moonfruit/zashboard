@@ -10,6 +10,7 @@ const SINGBOX_API_KEYS = new Set<CONNECTIONS_TABLE_ACCESSOR_KEY>([
 ])
 
 export const isConnectionKeyAvailable = (key: CONNECTIONS_TABLE_ACCESSOR_KEY) => {
+  if (key === CONNECTIONS_TABLE_ACCESSOR_KEY.SniffHost && can('officialSingboxApi')) return false
   if (SINGBOX_API_KEYS.has(key)) return can('singboxApi')
   return true
 }
@@ -20,4 +21,4 @@ export const restConnectionKeys = (used: CONNECTIONS_TABLE_ACCESSOR_KEY[]) =>
   )
 
 export const onConnectionKeysChange = (callback: () => void) =>
-  watch(() => can('singboxApi'), callback)
+  watch([() => can('singboxApi'), () => can('officialSingboxApi')], callback)

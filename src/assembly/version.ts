@@ -77,14 +77,16 @@ export const upgradeCore = (channel: 'release' | 'alpha' | 'auto') =>
 
 export const upgradeUI = () => driver().system.upgradeUI()
 
-const probeBackendVersion = async (backend: Backend) => {
+let probeGeneration = 0
+
+const probeBackendVersion = async (backend: Backend, generation: number) => {
   const startAt = Date.now()
   let versionString: string
 
   try {
     versionString = await driver().system.fetchVersion()
   } catch (e) {
-    if (activeBackend.value?.uuid === backend.uuid) {
+    if (generation === probeGeneration && activeBackend.value === backend) {
       backendProbe.value = {
         uuid: backend.uuid,
         status: 'failed',
@@ -95,7 +97,7 @@ const probeBackendVersion = async (backend: Backend) => {
     throw e
   }
 
-  if (activeBackend.value?.uuid !== backend.uuid) return
+  if (generation !== probeGeneration || activeBackend.value !== backend) return
 
   version.value = versionString
   core.value = detectCore(version.value)
@@ -126,7 +128,7 @@ const probeBackendVersion = async (backend: Backend) => {
   }
 }
 
-let probe: Promise<void> = Promise.resolve()
+let probe: Promise<void | false> = Promise.resolve()
 
 export const coreReady = async () => {
   await nextTick()
@@ -144,7 +146,9 @@ export const probeActiveBackend = () => {
     ? { uuid: backend.uuid, status: 'probing', latency: 0, message: '' }
     : undefined
 
-  probe = backend ? probeBackendVersion(backend).catch(() => {}) : Promise.resolve()
+  probe = backend
+    ? probeBackendVersion(backend, ++probeGeneration).catch(() => false as const)
+    : Promise.resolve()
   return probe
 }
 

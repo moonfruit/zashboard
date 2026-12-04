@@ -2,8 +2,8 @@ import { displayAllFeatures } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
 import { computed, ref } from 'vue'
 import { daeCapabilities } from './capabilities'
-import { resetSingboxApi, singboxApi } from './singbox/api/state'
-import { singboxCaps } from './singbox/capabilities'
+import { hasOfficialModes, resetSingboxApi, singboxApi, standalone } from './singbox/api/state'
+import { officialSingboxCaps, singboxCaps } from './singbox/capabilities'
 import { singboxVariant } from './singbox/variant'
 
 export enum Core {
@@ -30,7 +30,9 @@ const isNonMihomoCore = computed(
 
 const isForkCoreOverride = computed(() => isNonMihomoCore.value && displayAllFeatures.value)
 
-export const showDisplayAllFeatures = computed(() => !!activeBackend.value && isNonMihomoCore.value)
+export const showDisplayAllFeatures = computed(
+  () => !!activeBackend.value && isNonMihomoCore.value && !standalone.value,
+)
 
 export type Cap =
   | 'coreUpgrade'
@@ -79,6 +81,7 @@ export type Cap =
   | 'logConnectionDetail'
   | 'disconnectOnModeChange'
   | 'modeSwitch'
+  | 'officialSingboxApi'
   | 'singboxApi'
   | 'tools'
   | 'tailscale'
@@ -168,6 +171,8 @@ const daeCaps = computed<Caps>(() => {
 const soft = computed<Caps>(() => {
   if (activeBackend.value?.type === 'dae') return daeCaps.value
   if (core.value === Core.Singbox) {
+    if (standalone.value)
+      return officialSingboxCaps(singboxApi.value?.apiVersion ?? 0, hasOfficialModes.value)
     return singboxCaps(
       singboxVariant.value ?? 'official',
       isForkCoreOverride.value,

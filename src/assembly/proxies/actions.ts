@@ -1,5 +1,7 @@
+import { can } from '@/assembly/backend'
 import { activeConnections, connectionAccessor, disconnectById } from '@/assembly/connections'
 import { driver } from '@/assembly/driver'
+import { backendProbe, coreReady } from '@/assembly/version'
 import { GLOBAL, IPV6_TEST_URL, NOT_CONNECTED, PROXY_TYPE } from '@/constant'
 import { notifyRequestError } from '@/helper/request-error'
 import { automaticDisconnection, iconReflectList, IPv6test } from '@/store/settings'
@@ -18,9 +20,9 @@ const getIPv6FromExtra = (proxy: Proxy) => {
 let fetchTime = 0
 
 export const fetchProxies = async () => {
-  const nowTime = Date.now()
-
-  fetchTime = nowTime
+  await coreReady()
+  if (backendProbe.value?.status === 'failed') return
+  const nowTime = ++fetchTime
 
   const { proxies, providers } = await driver().proxies.fetch()
 
@@ -28,7 +30,8 @@ export const fetchProxies = async () => {
     return
   }
 
-  const sortIndex = proxies[GLOBAL]?.all ?? []
+  const standalone = can('officialSingboxApi')
+  const sortIndex = standalone ? [] : (proxies[GLOBAL]?.all ?? [])
   const allProviderProxies: Record<string, Proxy> = {}
 
   for (const provider of providers) {
@@ -43,7 +46,7 @@ export const fetchProxies = async () => {
     ...proxies,
   }
   proxyGroupList.value = Object.values(proxies)
-    .filter((proxy) => proxy.all?.length && proxy.name !== GLOBAL)
+    .filter((proxy) => proxy.all?.length && (standalone || proxy.name !== GLOBAL))
     .sort((prev, next) => {
       const prevIndex = sortIndex.indexOf(prev.name)
       const nextIndex = sortIndex.indexOf(next.name)
@@ -89,6 +92,7 @@ export const handlerProxySelect = async (proxyGroupName: string, proxyName: stri
   try {
     const proxyGroup = proxyMap.value[proxyGroupName]
 
+    if (can('officialSingboxApi') && proxyGroup.selectable === false) return
     if (proxyGroup.type.toLowerCase() === PROXY_TYPE.LoadBalance) return
     if (proxyGroup.now === proxyName) {
       await fetchProxies()

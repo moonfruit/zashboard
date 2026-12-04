@@ -1,3 +1,4 @@
+import { getUrlFromBackend } from '@/helper/utils'
 import type { Backend } from '@/types'
 
 export type SingboxEndpoint = {
@@ -6,9 +7,9 @@ export type SingboxEndpoint = {
 }
 
 export const endpointOf = (
-  backend: Pick<Backend, 'protocol' | 'host' | 'port' | 'password'>,
+  backend: Pick<Backend, 'protocol' | 'host' | 'port' | 'password'> & { secondaryPath?: string },
 ): SingboxEndpoint => ({
-  baseUrl: `${backend.protocol}://${backend.host}:${backend.port}`,
+  baseUrl: getUrlFromBackend(backend).replace(/\/+$/, ''),
   secret: backend.password,
 })
 

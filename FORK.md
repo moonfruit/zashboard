@@ -50,6 +50,12 @@ external-ui-url: https://github.com/moonfruit/zashboard/releases/latest/download
 
 `sync-upstream.yml` 需要 `SYNC_TOKEN` secret：仅授权本仓库的 fine-grained PAT，权限为 Contents、Pull requests、Workflows 读写。
 
+## 连接官方 sing-box API
+
+在现有 Clash 后端表单中填写官方 sing-box 的 API service 地址和 secret。面板先请求 `GET /version`，遇到 404 或重定向时向原地址调用 gRPC `GetVersion`。反向代理挂在子路径时填写「二级路径」，并转发该路径下的 HTTP 和 WebSocket 请求。
+
+官方纯 gRPC 会话支持概览、日志、连接、代理组、选节点、内核测速和可用的 Clash 模式。工具页按官方 API 版本及实际端点显示。moonfruit 的同端口双 API 继续使用 Clash 接口选节点和测速。
+
 ## sing-box API 代码生成
 
 `fork-proto/` 是独立的 pnpm 项目，vendor 了 sing-box moonfruit 分支的 `daemon/started_service.proto`，用 buf + protoc-gen-es 生成 `src/assembly/singbox/api/gen/`。生成产物提交进仓库，构建不依赖 buf。
