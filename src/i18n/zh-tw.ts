@@ -234,6 +234,7 @@ const zhTW: LANG_MESSAGE = {
 
   autoIPCheckWhenStart: '自動檢查 IP',
   autoConnectionCheckWhenStart: '自動檢查連接',
+  ipCheckEndpointNote: '端點備註',
   networkInfo: '網路資訊',
   autoSwitchTheme: '自動切換主題',
   customBackgroundURL: '面板背景',

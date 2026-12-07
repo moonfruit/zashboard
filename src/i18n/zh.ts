@@ -234,6 +234,7 @@ const zh: LANG_MESSAGE = {
 
   autoIPCheckWhenStart: '自动检查 IP',
   autoConnectionCheckWhenStart: '自动检查连接',
+  ipCheckEndpointNote: '端点备注',
   networkInfo: '网络信息',
   autoSwitchTheme: '自动切换主题',
   customBackgroundURL: '面板背景',

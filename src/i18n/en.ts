@@ -237,6 +237,7 @@ const en = {
 
   autoIPCheckWhenStart: 'Auto-check IP on startup',
   autoConnectionCheckWhenStart: 'Auto-check connections on startup',
+  ipCheckEndpointNote: 'Endpoint note',
   networkInfo: 'Network info',
   autoSwitchTheme: 'Auto-switch theme',
   customBackgroundURL: 'Background',

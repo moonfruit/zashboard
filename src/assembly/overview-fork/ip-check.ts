@@ -3,7 +3,7 @@ import { useStorage } from '@/composables/use-storage'
 import { IP_INFO_API } from '@/constant'
 import type { IPCheckResult } from '@/helper/overview'
 import * as ipaddr from 'ipaddr.js'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 export const TRACE_IP_CHECK_HOSTS = [
   '64.ipcheck.ing',
@@ -27,6 +27,18 @@ export const isTraceIPCheckHost = (api: string): api is TraceIPCheckHost =>
 
 export const ipCheckAPIOptions = [...Object.values(IP_INFO_API), ...TRACE_IP_CHECK_HOSTS].map(
   (value) => ({ value, label: value }),
+)
+
+export const ipCheckEndpointNotes = useStorage<Partial<Record<IPCheckAPI, string>>>(
+  'config/ip-check-endpoint-notes',
+  {},
+)
+
+export const ipCheckOptionsWithNotes = computed(() =>
+  ipCheckAPIOptions.map(({ value }) => {
+    const note = ipCheckEndpointNotes.value[value]?.trim()
+    return { value, label: note ? `${value} · ${note}` : value }
+  }),
 )
 
 export const parseTrace = (text: string) =>

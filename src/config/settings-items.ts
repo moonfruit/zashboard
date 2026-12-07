@@ -289,6 +289,11 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         section: 'settingsSectionCardsLayout',
       },
       {
+        key: `${SETTINGS_MENU_KEY.overview}.ipCheckEndpointNote`,
+        label: 'ipCheckEndpointNote',
+        section: 'networkInfo',
+      },
+      {
         key: `${SETTINGS_MENU_KEY.overview}.autoIPCheckWhenStart`,
         label: 'autoIPCheckWhenStart',
         section: 'settingsSectionStartupChecks',

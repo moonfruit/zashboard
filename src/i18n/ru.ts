@@ -238,6 +238,7 @@ const ru: LANG_MESSAGE = {
 
   autoIPCheckWhenStart: 'Автоматическая проверка IP при запуске',
   autoConnectionCheckWhenStart: 'Автоматическая проверка соединений при запуске',
+  ipCheckEndpointNote: 'Примечание к эндпоинту',
   networkInfo: 'Информация о сети',
   autoSwitchTheme: 'Автоматический темы',
   customBackgroundURL: 'URL фона',
