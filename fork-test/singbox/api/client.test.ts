@@ -113,6 +113,25 @@ describe('serverStream', () => {
     )
   })
 
+  it('shares one POST transport across RPCs and replaces it when credentials change', async () => {
+    vi.mocked(wsServerStream).mockImplementation(() => {
+      throw new Error('handshake rejected')
+    })
+    const post = vi.fn().mockResolvedValue({ message: [] })
+    vi.mocked(createGrpcWebTransport).mockReturnValue({ unary: vi.fn(), stream: post })
+    const { signal } = new AbortController()
+    await serverStream(method, {}, signal).next()
+    await serverStream(StartedService.method.subscribeGroups, {}, signal).next()
+    expect(createGrpcWebTransport).toHaveBeenCalledTimes(1)
+    expect(post.mock.calls.map(([rpc]) => rpc.name)).toEqual([
+      'SubscribeClashMode',
+      'SubscribeGroups',
+    ])
+    backendList.value[0]!.password = 'new'
+    await serverStream(method, {}, signal).next()
+    expect(createGrpcWebTransport).toHaveBeenCalledTimes(2)
+  })
+
   it('retries a subscription closed after upgrade but before the first message', async () => {
     vi.mocked(wsServerStream).mockImplementation(
       (_endpoint, _method, _request, _signal, options) => {

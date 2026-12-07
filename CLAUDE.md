@@ -55,8 +55,8 @@ sing-box API 冒烟：`node test/mock-server.mjs --port 19998 --version 'sing-bo
 
 ### 后端判别：backend type × core
 
-- `Backend.type`（`src/types/index.d.ts`）是用户配置的协议：`'clash' | 'dae'`，由 `store/setup.ts` 持久化；注意其中的旧数据迁移会**删除** `type === 'singbox'` 的条目，所以 sing-box 不是一个独立 type。
-- `core`（`assembly/backend.ts`）是运行时内核品牌，由 `assembly/version.ts` 探测 `/version` 得出：`Mihomo` / `Honk` / `Singbox` / `Dae` / `Unknown`。sing-box 还细分变体 `official` / `refind` / `moonfruit`（`assembly/singbox/variant.ts`，匹配 `-reF1nd`、`-moonfruit`）。
+- `Backend.type`（`src/types/index.d.ts`）是用户配置的协议，支持 `clash`、`dae` 和 `sing-box`。独立 gRPC 使用 `sing-box`；旧迁移仍会删除历史类型 `singbox`。
+- `core`（`assembly/backend.ts`）是运行时内核品牌，由 `assembly/version.ts` 经对应 driver 获取版本得出：`Mihomo` / `Honk` / `Singbox` / `Dae` / `Unknown`。sing-box 还细分变体 `official` / `refind` / `moonfruit`（`assembly/singbox/variant.ts`，匹配 `-reF1nd`、`-moonfruit`）。
 - `assembly/session.ts` 的 `startBackendSession` 在切换后端时先 `await probeActiveBackend()`，再建立连接 / 日志 / 统计等常驻流，所以建流时 `core` 已确定。
 
 ### 能力表 `can()`
@@ -66,7 +66,7 @@ sing-box API 冒烟：`node test/mock-server.mjs --port 19998 --version 'sing-bo
 
 ### Driver
 
-`assembly/driver/types.ts` 定义 `Driver`（system / metrics / proxies / rules / config / logs / connections 等子接口）。`driverFor(backend)` 按 type 选 `clashDriver` / `daeDriver`；`driver()` 在 `core === Singbox` 时返回 `singboxDriver`（`clashDriver` 的展开，按需覆盖方法，是将来接入 sing-box gRPC API 的锚点）。各域门面（`assembly/proxies`、`connections.ts`、`logs.ts` 等）都经 `driver()` 调后端。
+`assembly/driver/types.ts` 定义 `Driver`（system / metrics / proxies / rules / config / logs / connections 等子接口）。`driverFor(backend)` 按 type 选 Clash、dae 或独立 gRPC driver。Clash 识别为 moonfruit 后才探测同端口 gRPC，并在成功后使用双 API driver。两个 gRPC 模式复用 `driver/singbox-grpc.ts` 和 `singbox/api/`。各域门面（`assembly/proxies`、`connections.ts`、`logs.ts` 等）都经 `driver()` 调后端。
 
 ### fork 自有的 sing-box 支持
 

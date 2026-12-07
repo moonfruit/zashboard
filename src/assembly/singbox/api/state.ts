@@ -1,4 +1,5 @@
-import { ref, shallowRef } from 'vue'
+import { activeBackend } from '@/store/setup'
+import { computed, ref, shallowRef } from 'vue'
 
 export type SingboxApiInfo = {
   version: string
@@ -15,7 +16,7 @@ export type SingboxRuntime = {
 }
 
 export const hasOfficialModes = ref(false)
-export const standalone = ref(false)
+export const standalone = computed(() => activeBackend.value?.type === 'sing-box')
 export const singboxApi = shallowRef<SingboxApiInfo>()
 export const singboxApiError = ref<SingboxApiError>()
 export const singboxRuntime = ref<SingboxRuntime>()
@@ -23,7 +24,6 @@ export const singboxApiModule = shallowRef<typeof import('./runtime')>()
 
 export const resetSingboxApi = () => {
   hasOfficialModes.value = false
-  standalone.value = false
   singboxApi.value = undefined
   singboxApiError.value = undefined
   singboxRuntime.value = undefined

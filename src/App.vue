@@ -93,7 +93,7 @@ const autoSwitchToURLBackendIfExists = () => {
 
   if (backend) {
     for (const b of backendList.value) {
-      if (isSameBackend(b, backend)) {
+      if (b.type === backend.type && isSameBackend(b, backend)) {
         setActiveBackend(b.uuid)
         return
       }

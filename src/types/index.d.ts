@@ -3,7 +3,7 @@ export * from './singbox'
 import type { DaeConnectionRawMessage } from './dae'
 import type { AnsiSegment, SingboxConnectionRawMessage } from './singbox'
 
-export type BackendType = 'clash' | 'dae'
+export type BackendType = 'clash' | 'dae' | 'sing-box'
 
 export type Backend = {
   type: BackendType

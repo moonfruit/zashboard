@@ -49,10 +49,10 @@ export const applySingboxApi = (runtime: Runtime, result: Success) => {
   singboxApi.value = result.info
 }
 
-const attempt = async (backend: Backend) => {
+export const probeEndpoint = async (backend: Backend, timeout?: number, signal?: AbortSignal) => {
   const runtime = await import('./runtime')
 
-  return { runtime, result: await runtime.probe(endpointOf(backend)) }
+  return { runtime, result: await runtime.probe(endpointOf(backend), timeout, signal) }
 }
 
 const isCurrent = (backend: Backend, current: number) =>
@@ -62,7 +62,7 @@ const scheduleRetry = (backend: Backend, current: number) => {
   retryTimer = setTimeout(async () => {
     if (!isCurrent(backend, current)) return
 
-    const outcome = await attempt(backend).catch(() => undefined)
+    const outcome = await probeEndpoint(backend).catch(() => undefined)
 
     if (!outcome?.result.ok || !isCurrent(backend, current)) return
 
@@ -96,7 +96,7 @@ export const probeSingboxApi = async (backend: Backend) => {
   }
 
   try {
-    const { runtime, result } = await attempt(backend)
+    const { runtime, result } = await probeEndpoint(backend)
 
     if (!isCurrent(backend, current)) return
     if (result.ok) {

@@ -5,6 +5,7 @@ import {
   deleteStorageAPI,
   disconnectAllClashAPI,
   disconnectClashByIdAPI,
+  fetchClashVersion,
   fetchHonkStatsAPI,
   fetchProxiesAPI,
   fetchProxyGroupLatencyAPI,
@@ -20,6 +21,7 @@ import {
   getConfigsAPI,
   getStorageAPI,
   patchConfigsAPI,
+  probeClashChannel,
   proxyProviderHealthCheckAPI,
   queryDNSAPI,
   reloadConfigsAPI,
@@ -36,7 +38,6 @@ import {
   upgradeUIAPI,
 } from '@/api/clash'
 import { proxyMap } from '@/assembly/proxies/state'
-import { discoverActiveVersion, discoverBackend } from '@/assembly/singbox/api/discovery'
 import { PROXY_TYPE } from '@/constant'
 import type { ClashConnectionRawMessage, Connection, Log } from '@/types'
 import { head } from 'lodash'
@@ -155,8 +156,8 @@ export const clashDriver: Driver = {
   type: 'clash',
 
   system: {
-    probe: discoverBackend,
-    fetchVersion: discoverActiveVersion,
+    probe: (backend, timeout, signal) => probeClashChannel(backend, timeout, signal),
+    fetchVersion: async () => (await fetchClashVersion()).data?.version || '',
     upgradeCore: (channel) => done(upgradeCoreAPI(channel)),
     restartCore: () => done(restartCoreAPI()),
     upgradeUI: () => done(upgradeUIAPI()),

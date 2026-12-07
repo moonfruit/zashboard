@@ -10,6 +10,7 @@ import {
 } from '@connectrpc/connect'
 import { createGrpcWebTransport } from '@connectrpc/connect-web'
 import { createAsyncIterable } from '@connectrpc/connect/protocol'
+import { computed } from 'vue'
 import { endpointOf, type SingboxEndpoint } from './endpoint'
 import { StartedService } from './gen/daemon/started_service_pb'
 import type { SingboxApiError, SingboxApiInfo } from './state'
@@ -29,28 +30,21 @@ const headers =
     return next(request)
   }
 
-export const serviceTransport = (endpoint: SingboxEndpoint) =>
+const serviceTransport = (endpoint: SingboxEndpoint) =>
   createGrpcWebTransport({ baseUrl: endpoint.baseUrl, interceptors: [headers(endpoint.secret)] })
 
-export const createServiceClient = (endpoint: SingboxEndpoint): StartedServiceClient =>
-  createClient(StartedService, serviceTransport(endpoint))
-
-let cached: { key: string; client: StartedServiceClient } | undefined
-
-export const activeEndpoint = (): SingboxEndpoint => {
+const activeService = computed(() => {
   const backend = activeBackend.value
-
   if (!backend) throw new ConnectError('no active backend', Code.Unavailable)
-  return endpointOf(backend)
-}
+  const endpoint = endpointOf(backend)
+  const transport = computed(() => serviceTransport(endpoint))
+  return { endpoint, transport }
+})
 
-export const api = (): StartedServiceClient => {
-  const endpoint = activeEndpoint()
-  const key = `${endpoint.baseUrl}|${endpoint.secret}`
+export const activeTransport = () => activeService.value.transport.value
 
-  if (cached?.key !== key) cached = { key, client: createServiceClient(endpoint) }
-  return cached.client
-}
+const activeClient = computed(() => createClient(StartedService, activeTransport()))
+export const api = (): StartedServiceClient => activeClient.value
 
 export async function* serverStream<I extends DescMessage, O extends DescMessage>(
   method: DescMethodServerStreaming<I, O>,
@@ -58,7 +52,7 @@ export async function* serverStream<I extends DescMessage, O extends DescMessage
   signal: AbortSignal,
 ) {
   if (signal.aborted) return
-  const endpoint = activeEndpoint()
+  const { endpoint, transport } = activeService.value
   let canRetryWithPost = true
   try {
     yield* wsServerStream(endpoint, method, request, signal, {
@@ -76,7 +70,7 @@ export async function* serverStream<I extends DescMessage, O extends DescMessage
     if (!canRetryWithPost) throw error
   }
 
-  const response = await serviceTransport(endpoint).stream(
+  const response = await transport.value.stream(
     method,
     signal,
     undefined,
@@ -100,7 +94,7 @@ export const probe = async (
   timeoutMs = 3000,
   signal?: AbortSignal,
 ): Promise<ProbeResult> => {
-  const client = createServiceClient(endpoint)
+  const client = createClient(StartedService, serviceTransport(endpoint))
 
   try {
     const version = await client.getVersion({}, { timeoutMs, signal })

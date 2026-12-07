@@ -1,7 +1,7 @@
 import { can, core, Core, resetCore } from '@/assembly/backend'
 import { driver } from '@/assembly/driver'
-import { singboxDriver } from '@/assembly/driver/singbox'
 import { singboxApiDriver } from '@/assembly/driver/singbox-api'
+import { singboxClashDriver } from '@/assembly/driver/singbox-clash'
 import { singboxApi, singboxApiError, singboxRuntime } from '@/assembly/singbox/api/state'
 import { singboxVariant } from '@/assembly/singbox/variant'
 import { backendList, setActiveBackend } from '@/store/setup'
@@ -27,7 +27,7 @@ describe('sing-box API driver selection', () => {
   it('uses the API driver only when the API was probed', () => {
     core.value = Core.Singbox
     singboxVariant.value = 'moonfruit'
-    expect(driver()).toBe(singboxDriver)
+    expect(driver()).toBe(singboxClashDriver)
 
     singboxApi.value = { version: '1.15.0-moonfruit', apiVersion: 5 }
     expect(driver()).toBe(singboxApiDriver)

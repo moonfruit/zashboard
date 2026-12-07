@@ -1,7 +1,6 @@
 import { Core, core, resetCore } from '@/assembly/backend'
-import { officialSingboxDriver as driver } from '@/assembly/driver/singbox-official'
+import { singboxDriver as driver } from '@/assembly/driver/singbox'
 import { fetchProxies, proxyGroupList, proxyMap } from '@/assembly/proxies'
-import { standalone } from '@/assembly/singbox/api/state'
 import { officialSingboxCaps } from '@/assembly/singbox/capabilities'
 import { backendList, setActiveBackend } from '@/store/setup'
 import { expect, it, vi } from 'vitest'
@@ -40,6 +39,13 @@ it('uses matching outbound measurements and cancels pending work on session clos
   expect(api.setClashMode).toHaveBeenCalledWith({ mode: 'Direct' })
   await driver.proxies.select('group', 'b')
   expect(api.selectOutbound).toHaveBeenCalledWith({ groupTag: 'group', outboundTag: 'b' })
+  expect((await driver.proxies.fetch()).proxies.group.now).toBe('b')
+  const lateSelection = driver.proxies.select('group', 'b')
+  groupsStream.emit({
+    group: [{ tag: 'group', type: 'selector', selected: 'a', selectable: true, items }],
+  })
+  await lateSelection
+  expect((await driver.proxies.fetch()).proxies.group.now).toBe('a')
   const test = driver.proxies.testNode('a', '', 5000)
   outboundsStream.emit({ outbounds: [node('a'), node('b', 1n, 10)] })
   outboundsStream.emit({ outbounds: [node('a', 2n, 42), node('b', 1n, 10)] })
@@ -64,7 +70,7 @@ it('keeps fork extensions disabled even for higher official API versions', () =>
 it('keeps the subscribed group order when a member is also a group', async () => {
   const backend = {
     uuid: 'standalone',
-    type: 'clash' as const,
+    type: 'sing-box' as const,
     protocol: 'http',
     host: 'localhost',
     port: '9999',
@@ -74,7 +80,6 @@ it('keeps the subscribed group order when a member is also a group', async () =>
   backendList.value = [backend]
   setActiveBackend(backend.uuid)
   core.value = Core.Singbox
-  standalone.value = true
   const groupsStream = fakeShared<{ group: unknown[] }>()
   installRuntime({
     groupsStream,

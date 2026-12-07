@@ -1,5 +1,5 @@
 import { Code, ConnectError, createClient } from '@connectrpc/connect'
-import { activeEndpoint, serviceTransport } from '../api/client'
+import { activeTransport } from '../api/client'
 import {
   TailscaleServeRule_Mode as Mode,
   TailscaleServeService,
@@ -42,7 +42,7 @@ export const unsupportedServe = (error: unknown) =>
   ConnectError.from(error).code === Code.Unimplemented
 
 export const localServe = (endpointTag: string, signal: AbortSignal) => {
-  const client = createClient(TailscaleServeService, serviceTransport(activeEndpoint()))
+  const client = createClient(TailscaleServeService, activeTransport())
   const options = { signal, timeoutMs: 10000 }
   return {
     list: async () => (await client.listTailscaleServe({ endpointTag }, options)).rules,

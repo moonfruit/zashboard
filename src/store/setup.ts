@@ -13,7 +13,11 @@ const isLegacyBackend = (item: LegacyBackend) =>
 const migrateBackendList = (list: LegacyBackend[]): Backend[] =>
   list
     .filter((item) => item.type !== 'singbox')
-    .map((item) => ({ ...(omit(item, 'singboxChannel') as Backend), type: 'clash' }))
+    .map((item) =>
+      isLegacyBackend(item)
+        ? { ...(omit(item, 'singboxChannel') as Backend), type: 'clash' }
+        : (item as Backend),
+    )
 
 export const backendList = useStorage<Backend[]>('setup/api-list', [])
 
