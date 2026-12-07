@@ -40,9 +40,9 @@
         <div>
           <SelectInput
             v-model="slot.api.value"
-            class="select-ghost select-xs h-6 min-h-6 w-auto border-0"
+            class="select-ghost select-xs h-6 min-h-6 w-auto max-w-full border-0"
             :aria-label="`${t('IPInfoAPI')} ${index + 1}`"
-            :options="apiOptions"
+            :options="ipCheckOptionsWithNotes"
           />
           <div class="mt-1 text-sm">
             {{ showPrivacy ? slot.result.value.ipWithPrivacy[0] : slot.result.value.ip[0] }}
@@ -65,7 +65,7 @@ import type { IPInfo } from '@/api/geoip'
 import {
   forkIPCheckSlots,
   getIPCheckInfo,
-  ipCheckAPIOptions,
+  ipCheckOptionsWithNotes,
   type IPCheckAPI,
 } from '@/assembly/overview-fork/ip-check'
 import { ipCheckPrimaryResult, ipCheckSecondaryResult, type IPCheckResult } from '@/helper/overview'
@@ -84,7 +84,6 @@ const { showTip } = useTooltip()
 const handlerShowPrivacyTip = (e: Event) => {
   showTip(e, t('ipScreenshotTip'))
 }
-const apiOptions = ipCheckAPIOptions
 
 type Slot = { key: string; api: Ref<IPCheckAPI>; result: Ref<IPCheckResult> }
 const slots: Slot[] = [

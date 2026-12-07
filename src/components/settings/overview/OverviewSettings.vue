@@ -15,6 +15,8 @@
       </div>
     </template>
 
+    <IPCheckEndpointNoteSetting />
+
     <template v-if="hasVisibleStartupChecks">
       <div class="settings-section-label">{{ $t('settingsSectionStartupChecks') }}</div>
       <div class="settings-grid">
@@ -81,6 +83,7 @@ import {
   splitOverviewPage,
 } from '@/store/settings'
 import { computed } from 'vue'
+import IPCheckEndpointNoteSetting from './IPCheckEndpointNoteSetting.vue'
 import OverviewCard from './OverviewCard.vue'
 
 const k = OVERVIEW_ITEM_KEYS

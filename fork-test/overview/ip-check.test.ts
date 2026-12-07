@@ -3,11 +3,14 @@ import {
   getIPCheckInfo,
   getTraceIPInfo,
   ipCheckAPIOptions,
+  ipCheckEndpointNotes,
+  ipCheckOptionsWithNotes,
   isTraceIPCheckHost,
   parseTrace,
 } from '@/assembly/overview-fork/ip-check'
 import { IP_INFO_API } from '@/constant'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 
 const TRACE = 'fl=1\nh=ptest-1.ipcheck.ing\nip=203.0.113.7\nts=1\ncolo=NRT\nloc=JP\n'
 
@@ -60,6 +63,26 @@ describe('trace hosts', () => {
       '6.ipcheck.ing',
       ...Array.from({ length: 8 }, (_, i) => `ptest-${i + 1}.ipcheck.ing`),
     ])
+  })
+})
+
+describe('endpoint notes', () => {
+  it('persists notes by endpoint and keeps the selected API value intact', async () => {
+    const host = 'ptest-1.ipcheck.ing'
+    const other = 'ptest-2.ipcheck.ing'
+    const option = (api: typeof host | typeof other) =>
+      ipCheckOptionsWithNotes.value.find(({ value }) => value === api)
+
+    ipCheckEndpointNotes.value[host] = 'Hong Kong'
+    expect(option(host)).toEqual({ value: host, label: `${host} · Hong Kong` })
+    expect(option(other)?.label).toBe(other)
+    await nextTick()
+    expect(JSON.parse(localStorage.getItem('config/ip-check-endpoint-notes')!)).toEqual({
+      [host]: 'Hong Kong',
+    })
+
+    ipCheckEndpointNotes.value[host] = ''
+    expect(option(host)?.label).toBe(host)
   })
 })
 
