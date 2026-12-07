@@ -52,9 +52,11 @@ external-ui-url: https://github.com/moonfruit/zashboard/releases/latest/download
 
 ## 连接官方 sing-box API
 
-在现有 Clash 后端表单中填写官方 sing-box 的 API service 地址和 secret。面板先请求 `GET /version`，遇到 404 或重定向时向原地址调用 gRPC `GetVersion`。反向代理挂在子路径时填写「二级路径」，并转发该路径下的 HTTP 和 WebSocket 请求。
+在后端表单选择「sing-box」，填写 sing-box API service 地址和 secret。面板直接调用 gRPC `GetVersion`。已有纯 gRPC 地址需在编辑后端时改选此类型，URL 参数使用 `type=sing-box`。moonfruit 同端口双 API 继续选择 Clash，由 Clash 版本标记启动 gRPC 探测。反向代理挂在子路径时填写「二级路径」，并转发该路径下的 HTTP 和 WebSocket 请求。
 
 官方纯 gRPC 会话支持概览、日志、连接、代理组、选节点、内核测速和可用的 Clash 模式。工具页按官方 API 版本及实际端点显示。moonfruit 的同端口双 API 继续使用 Clash 接口选节点和测速。
+
+普通 gRPC 服务端流优先 WebSocket，握手失败回退到流式 POST；只读订阅在升级成功但首条消息前异常断开时也可回退。每个 RPC 使用自己的方法路径，同一订阅可供多个组件共享，多个 POST 可由浏览器在 HTTP/2 上复用底层连接。
 
 ## sing-box API 代码生成
 

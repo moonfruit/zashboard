@@ -85,6 +85,8 @@ const probeBackendVersion = async (backend: Backend, generation: number) => {
 
   try {
     versionString = await driver().system.fetchVersion()
+    if (backend.type === 'clash' && (typeof versionString !== 'string' || !versionString.trim()))
+      throw new Error('Invalid Clash API version response')
   } catch (e) {
     if (generation === probeGeneration && activeBackend.value === backend) {
       backendProbe.value = {
@@ -104,7 +106,7 @@ const probeBackendVersion = async (backend: Backend, generation: number) => {
   singboxVariant.value =
     core.value === Core.Singbox ? detectSingboxVariant(version.value) : undefined
 
-  if (singboxVariant.value === 'moonfruit') {
+  if (backend.type === 'clash' && singboxVariant.value === 'moonfruit') {
     await probeSingboxApi(backend)
   }
 

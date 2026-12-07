@@ -1,8 +1,11 @@
-import { discoverBackend } from '@/assembly/singbox/api/discovery'
+import { driver, driverFor } from '@/assembly/driver'
+import { probeBackend } from '@/assembly/probe'
+import { probeActiveBackend } from '@/assembly/version'
+import { backendList, setActiveBackend } from '@/store/setup'
 import { afterEach, expect, it, vi } from 'vitest'
 
 const backend = {
-  type: 'clash' as const,
+  type: 'sing-box' as const,
   uuid: 'one',
   host: 'localhost',
   port: '9090',
@@ -18,24 +21,15 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-it.each([{ status: 404 }, { status: 0, type: 'opaqueredirect' }])(
-  'probes the original endpoint after %o',
-  async (response) => {
-    const fetch = vi.fn().mockResolvedValue(response)
+it.each(['1.15.0-alpha.17', '1.15.0-alpha.17-moonfruit.1'])(
+  'uses the native API directly for %s',
+  async (version) => {
+    const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
-    probe.mockResolvedValue({
-      ok: true,
-      info: { version: '1.15.0-alpha.13', apiVersion: 4 },
-      startedAt: 1,
-    })
-    expect(await discoverBackend(backend, 3000)).toMatchObject({
-      ok: true,
-      version: 'sing-box 1.15.0-alpha.13',
-    })
-    expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:9090/api/version',
-      expect.objectContaining({ redirect: 'manual' }),
-    )
+    probe.mockResolvedValue({ ok: true, info: { version, apiVersion: 5 }, startedAt: 1 })
+    expect(driverFor(backend).type).toBe('sing-box')
+    expect(await probeBackend(backend)).toMatchObject({ ok: true })
+    expect(fetch).not.toHaveBeenCalled()
     expect(probe.mock.calls[0]?.[0]).toEqual({
       baseUrl: 'http://localhost:9090/api',
       secret: 'secret',
@@ -43,17 +37,38 @@ it.each([{ status: 404 }, { status: 0, type: 'opaqueredirect' }])(
   },
 )
 
-it('preserves authentication failures', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ status: 401 }))
-  expect(await discoverBackend(backend, 3000)).toMatchObject({ ok: false, kind: 'unauthorized' })
+it.each([404, 302])('keeps Clash discovery on the Clash API after HTTP %s', async (status) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status }))
+  expect(await probeBackend({ ...backend, type: 'clash' })).toMatchObject({ ok: false })
   expect(probe).not.toHaveBeenCalled()
 })
 
-it.each(['1.15.0-alpha.13-reF1nd', '1.15.0-moonfruit.1'])(
-  'excludes %s from standalone sessions',
-  async (version) => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ status: 404 }))
-    probe.mockResolvedValue({ ok: true, info: { version, apiVersion: 6 }, startedAt: 1 })
-    expect(await discoverBackend(backend, 3000)).toMatchObject({ ok: false, kind: 'http' })
-  },
-)
+it('preserves native authentication failures', async () => {
+  probe.mockResolvedValue({ ok: false, error: 'unauthorized' })
+  expect(await probeBackend(backend)).toMatchObject({ ok: false, kind: 'unauthorized' })
+})
+
+it('keeps native and dual API sessions distinct on the same moonfruit endpoint', async () => {
+  const version = 'sing-box 1.15.0-moonfruit.1'
+  const clash = { ...backend, uuid: 'dual', type: 'clash' as const, secondaryPath: '' }
+  const native = { ...clash, uuid: 'native', type: 'sing-box' as const }
+  probe.mockResolvedValue({ ok: true, info: { version, apiVersion: 5 }, startedAt: 1 })
+  const clashVersion = vi.spyOn(driverFor(clash).system, 'fetchVersion').mockResolvedValue(version)
+  try {
+    backendList.value = [native, clash]
+    setActiveBackend(native.uuid)
+    await probeActiveBackend()
+    expect(driver()).toBe(driverFor(native))
+    expect(probe).toHaveBeenCalledTimes(1)
+    expect(clashVersion).not.toHaveBeenCalled()
+
+    setActiveBackend(clash.uuid)
+    await probeActiveBackend()
+    expect(clashVersion).toHaveBeenCalledOnce()
+    expect(probe).toHaveBeenCalledTimes(2)
+    expect(driver().proxies.select).toBe(driverFor(clash).proxies.select)
+    expect(driver().logs).toBe(driverFor(native).logs)
+  } finally {
+    clashVersion.mockRestore()
+  }
+})

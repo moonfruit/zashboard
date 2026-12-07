@@ -1,5 +1,5 @@
-import { singboxDriver } from '@/assembly/driver/singbox'
 import { singboxApiDriver } from '@/assembly/driver/singbox-api'
+import { singboxClashDriver } from '@/assembly/driver/singbox-clash'
 import {
   ConnectionEventsSchema,
   ConnectionEventType,
@@ -323,7 +323,7 @@ describe('singboxApiDriver.connections', () => {
 
   it('closes one or all connections and leaves filtered closes to the Clash path', async () => {
     const clashDisconnectAll = vi
-      .spyOn(singboxDriver.connections, 'disconnectAll')
+      .spyOn(singboxClashDriver.connections, 'disconnectAll')
       .mockResolvedValue()
 
     await singboxApiDriver.connections.disconnect('a')

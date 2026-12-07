@@ -86,7 +86,10 @@ describe('probeSingboxApi', () => {
 
     await probeSingboxApi(backend)
 
-    expect(runtime.probe).toHaveBeenCalledWith({ baseUrl: 'http://127.0.0.1:9090', secret: 'pw' })
+    expect(vi.mocked(runtime.probe).mock.calls[0]?.[0]).toEqual({
+      baseUrl: 'http://127.0.0.1:9090',
+      secret: 'pw',
+    })
     expect(singboxApi.value).toEqual(info)
     expect(singboxApiModule.value).toBeDefined()
     expect(singboxRuntime.value?.startedAt).toBe(1000)

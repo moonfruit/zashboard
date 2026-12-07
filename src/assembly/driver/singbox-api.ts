@@ -1,12 +1,12 @@
 import type { ClashMode } from '@/assembly/singbox/api/gen/daemon/started_service_pb'
 import { requiredRuntime as runtime } from '@/assembly/singbox/api/state'
 import { createChangeDetector, groupsSignature } from '@/assembly/singbox/events'
-import { singboxDriver } from './singbox'
+import { singboxClashDriver } from './singbox-clash'
 import { grpcOperations } from './singbox-grpc'
 import type { Driver } from './types'
 
 export const singboxApiDriver: Driver = {
-  ...singboxDriver,
+  ...singboxClashDriver,
   events: {
     subscribe: (onEvent) => {
       const groupsChanged = createChangeDetector(groupsSignature)
@@ -26,14 +26,14 @@ export const singboxApiDriver: Driver = {
       }
     },
   },
-  metrics: { ...singboxDriver.metrics, ...grpcOperations.metrics },
+  metrics: { ...singboxClashDriver.metrics, ...grpcOperations.metrics },
   logs: grpcOperations.logs,
   connections: {
-    ...singboxDriver.connections,
+    ...singboxClashDriver.connections,
     ...grpcOperations.connections,
     disconnectAll: (filter) =>
       filter
-        ? singboxDriver.connections.disconnectAll(filter)
+        ? singboxClashDriver.connections.disconnectAll(filter)
         : grpcOperations.connections.disconnectAll(),
   },
 }

@@ -11,6 +11,15 @@ let currentMode = ''
 
 export const modeStatus = () => ({ currentMode, modeList })
 
+export const selectOutbound = async (groupTag: string, outboundTag: string) => {
+  const snapshot = groups
+  await requiredRuntime().api().selectOutbound({ groupTag, outboundTag })
+  if (snapshot !== groups) return
+  const index = groups.findIndex((group) => group.tag === groupTag)
+  const group = groups[index]
+  if (group) groups[index] = { ...group, selected: outboundTag }
+}
+
 export const officialEvents: EventsDriver = {
   subscribe(onEvent) {
     const runtime = requiredRuntime()
@@ -18,7 +27,7 @@ export const officialEvents: EventsDriver = {
     session = controller
     const off = [
       runtime.groupsStream.subscribe((message) => {
-        groups = message.group
+        groups = [...message.group]
         onEvent('proxies.changed', undefined)
       }),
       runtime.outboundsStream.subscribe((message) => {

@@ -1,6 +1,6 @@
 import { createClashWebSocket } from '@/api/clash'
 import { clashDriver } from '@/assembly/driver/clash'
-import { singboxDriver } from '@/assembly/driver/singbox'
+import { singboxClashDriver } from '@/assembly/driver/singbox-clash'
 import { normalizeSingboxLog } from '@/assembly/singbox/logs'
 import { LOG_LEVEL } from '@/constant'
 import type { Log } from '@/types'
@@ -52,7 +52,7 @@ describe('log level normalization scope', () => {
   }
 
   it('singbox driver delivers warning', async () => {
-    expect(await receivedTypes(singboxDriver.logs.subscribe)).toEqual([
+    expect(await receivedTypes(singboxClashDriver.logs.subscribe)).toEqual([
       LOG_LEVEL.Warning,
       LOG_LEVEL.Info,
     ])

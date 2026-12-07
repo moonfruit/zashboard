@@ -1,7 +1,7 @@
 import { can, core, Core, resetCore } from '@/assembly/backend'
 import { driver } from '@/assembly/driver'
 import { clashDriver } from '@/assembly/driver/clash'
-import { singboxDriver } from '@/assembly/driver/singbox'
+import { singboxClashDriver } from '@/assembly/driver/singbox-clash'
 import { singboxVariant } from '@/assembly/singbox/variant'
 import { backendList, setActiveBackend } from '@/store/setup'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -29,7 +29,7 @@ describe('driver selection', () => {
 
   it('uses singbox driver on sing-box core', () => {
     core.value = Core.Singbox
-    expect(driver()).toBe(singboxDriver)
+    expect(driver()).toBe(singboxClashDriver)
   })
 
   it('falls back to clash driver on mihomo core', () => {
