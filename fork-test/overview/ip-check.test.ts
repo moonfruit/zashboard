@@ -8,7 +8,8 @@ import {
   isTraceIPCheckHost,
   parseTrace,
 } from '@/assembly/overview-fork/ip-check'
-import { IP_INFO_API } from '@/constant'
+import { IP_INFO_API, LANG } from '@/constant'
+import { language } from '@/store/settings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -54,10 +55,11 @@ describe('trace hosts', () => {
     expect(isTraceIPCheckHost(IP_INFO_API.IPSB)).toBe(false)
   })
 
-  it('lists the built-in APIs first, then the trace hosts', () => {
+  it('lists ipinfo.io between the built-in APIs and the trace hosts', () => {
     const values = ipCheckAPIOptions.map((option) => option.value)
     expect(values).toEqual([
       ...Object.values(IP_INFO_API),
+      'ipinfo.io',
       '64.ipcheck.ing',
       '4.ipcheck.ing',
       '6.ipcheck.ing',
@@ -131,6 +133,40 @@ describe('getTraceIPInfo', () => {
 })
 
 describe('getIPCheckInfo', () => {
+  it('reads the public IP and network details directly from ipinfo.io', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({
+        ip: lookup.ip,
+        country: 'JP',
+        region: lookup.region,
+        city: lookup.city,
+        org: 'AS64500 Example Cloud',
+        loc: '35.6,139.7',
+      }),
+    )
+
+    vi.spyOn(language, 'value', 'get').mockReturnValue(LANG.ZH_CN)
+    await expect(getIPCheckInfo('ipinfo.io')).resolves.toEqual(lookup)
+    expect(fetchMock).toHaveBeenCalledWith('https://ipinfo.io/json', { cache: 'no-store' })
+  })
+
+  it('handles missing ipinfo.io metadata and rejects failed probes', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ ip: '2001:db8::1' }))
+    await expect(getIPCheckInfo('ipinfo.io')).resolves.toMatchObject({
+      ip: '2001:db8::1',
+      country: '',
+      organization: '',
+      asn: '',
+      latitude: null,
+      longitude: null,
+    })
+
+    fetchMock.mockResolvedValueOnce(Response.json({ ip: 'invalid' }))
+    await expect(getIPCheckInfo('ipinfo.io')).rejects.toThrow('invalid public IP')
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 429 }))
+    await expect(getIPCheckInfo('ipinfo.io')).rejects.toThrow('429')
+  })
+
   it('routes built-in APIs to getPublicIPInfo', async () => {
     const getPublicIPInfo = vi.spyOn(geoip, 'getPublicIPInfo').mockResolvedValue(lookup)
 

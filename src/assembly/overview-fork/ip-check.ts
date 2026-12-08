@@ -4,6 +4,7 @@ import { IP_INFO_API } from '@/constant'
 import type { IPCheckResult } from '@/helper/overview'
 import * as ipaddr from 'ipaddr.js'
 import { computed, ref } from 'vue'
+import { getIPinfo, IPINFO_HOST } from './ipinfo'
 
 export const TRACE_IP_CHECK_HOSTS = [
   '64.ipcheck.ing',
@@ -20,14 +21,17 @@ export const TRACE_IP_CHECK_HOSTS = [
 ] as const
 
 export type TraceIPCheckHost = (typeof TRACE_IP_CHECK_HOSTS)[number]
-export type IPCheckAPI = IP_INFO_API | TraceIPCheckHost
+export type IPCheckAPI = IP_INFO_API | typeof IPINFO_HOST | TraceIPCheckHost
 
 export const isTraceIPCheckHost = (api: string): api is TraceIPCheckHost =>
   (TRACE_IP_CHECK_HOSTS as readonly string[]).includes(api)
 
-export const ipCheckAPIOptions = [...Object.values(IP_INFO_API), ...TRACE_IP_CHECK_HOSTS].map(
-  (value) => ({ value, label: value }),
-)
+const ipCheckAPIs: IPCheckAPI[] = [
+  ...Object.values(IP_INFO_API),
+  IPINFO_HOST,
+  ...TRACE_IP_CHECK_HOSTS,
+]
+export const ipCheckAPIOptions = ipCheckAPIs.map((value) => ({ value, label: value }))
 
 export const ipCheckEndpointNotes = useStorage<Partial<Record<IPCheckAPI, string>>>(
   'config/ip-check-endpoint-notes',
@@ -89,8 +93,10 @@ export const getTraceIPInfo = async (host: TraceIPCheckHost): Promise<IPInfo> =>
   }
 }
 
-export const getIPCheckInfo = (api: IPCheckAPI) =>
-  isTraceIPCheckHost(api) ? getTraceIPInfo(api) : getPublicIPInfo(api)
+export const getIPCheckInfo = (api: IPCheckAPI) => {
+  if (api === IPINFO_HOST) return getIPinfo()
+  return isTraceIPCheckHost(api) ? getTraceIPInfo(api) : getPublicIPInfo(api)
+}
 
 const emptyResult = (): IPCheckResult => ({ api: null, ip: [], ipWithPrivacy: [], info: null })
 
