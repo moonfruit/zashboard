@@ -337,7 +337,8 @@ import { activeConnections } from '@/assembly/connections'
 import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import SelectInput from '@/components/common/SelectInput.vue'
 import { createEarthDNSResolver } from '@/assembly/overview-fork/earth-dns'
-import { getPublicIPInfo, type IPInfo } from '@/api/geoip'
+import { earthOriginAPIs, getIPCheckInfo } from '@/assembly/overview-fork/ip-check'
+import type { IPInfo } from '@/api/geoip'
 import { getCachedPublicIPInfo } from '@/helper/overview'
 import { IP_INFO_API } from '@/constant'
 import { themeColorScheme } from '@/helper/theme'
@@ -373,7 +374,7 @@ import {
 import type { EarthRenderer } from './earth/earth-renderer'
 
 const { t } = useI18n()
-const apiOptions = Object.values(IP_INFO_API).map((value) => ({ value, label: value }))
+const apiOptions = earthOriginAPIs.map((value) => ({ value, label: value }))
 const canvasRef = ref<HTMLElement>()
 const renderer = shallowRef<EarthRenderer>()
 const rendererError = ref('')
@@ -602,7 +603,7 @@ const loadOrigin = async (force = false) => {
   renderer.value?.setRoutes([])
 
   try {
-    const result = await getPublicIPInfo(api)
+    const result = await getIPCheckInfo(api)
 
     if (!isValidIP(result.ip)) throw new Error('Invalid origin IP')
     if (requestID !== originRequestID || api !== earthIPInfoAPI.value) return

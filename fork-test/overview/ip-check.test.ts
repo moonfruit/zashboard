@@ -1,5 +1,6 @@
 import * as geoip from '@/api/geoip'
 import {
+  earthOriginAPIs,
   getIPCheckInfo,
   getTraceIPInfo,
   ipCheckAPIOptions,
@@ -41,6 +42,12 @@ afterEach(() => {
 describe('parseTrace', () => {
   it('parses key=value lines and keeps "=" inside values', () => {
     expect(parseTrace('ip=1.2.3.4\nuag=a=b\n\ninvalid\n')).toEqual({ ip: '1.2.3.4', uag: 'a=b' })
+  })
+})
+
+describe('earth origin services', () => {
+  it('offers ipinfo.io alongside the built-in globe origin services', () => {
+    expect(earthOriginAPIs).toEqual([...Object.values(IP_INFO_API), 'ipinfo.io'])
   })
 })
 
