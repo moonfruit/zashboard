@@ -1,4 +1,4 @@
-import type { IPCheckAPI } from '@/assembly/overview-fork/ip-check'
+import type { EarthOriginAPI, IPCheckAPI } from '@/assembly/overview-fork/ip-check'
 import { useStorage } from '@/composables/use-storage'
 import { DEFAULT_SETTINGS_MENU_ORDER } from '@/config/settings-items'
 import {
@@ -300,7 +300,10 @@ if (missingCards.length > 0) {
   overviewCardOrder.value = nextOrder
 }
 
-export const earthIPInfoAPI = useStorage<IP_INFO_API>('config/earth-ip-info-api', IP_INFO_API.IPIP)
+export const earthIPInfoAPI = useStorage<EarthOriginAPI>(
+  'config/earth-ip-info-api',
+  IP_INFO_API.IPIP,
+)
 export const earthVisualMode = useStorage<'flat' | 'space'>('config/earth-visual-mode', 'flat')
 export const earthProjection = useStorage<'3d' | '2d'>('config/earth-projection', '3d')
 export const topologyApplyConnectionFilter = useStorage(

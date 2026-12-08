@@ -1,6 +1,5 @@
 import type { IPInfo } from '@/api/geoip'
-import type { IPCheckAPI } from '@/assembly/overview-fork/ip-check'
-import type { IP_INFO_API } from '@/constant'
+import type { EarthOriginAPI, IPCheckAPI } from '@/assembly/overview-fork/ip-check'
 import { ref } from 'vue'
 
 export type IPCheckResult = {
@@ -23,7 +22,7 @@ export const ipCheckSecondaryResult = ref<IPCheckResult>({
   info: null,
 })
 
-export const getCachedPublicIPInfo = (api: IP_INFO_API) =>
+export const getCachedPublicIPInfo = (api: EarthOriginAPI) =>
   [ipCheckPrimaryResult.value, ipCheckSecondaryResult.value].find(
     (result) => result.api === api && result.info,
   )?.info ?? null

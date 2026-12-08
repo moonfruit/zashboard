@@ -21,16 +21,14 @@ export const TRACE_IP_CHECK_HOSTS = [
 ] as const
 
 export type TraceIPCheckHost = (typeof TRACE_IP_CHECK_HOSTS)[number]
-export type IPCheckAPI = IP_INFO_API | typeof IPINFO_HOST | TraceIPCheckHost
+export const earthOriginAPIs = [...Object.values(IP_INFO_API), IPINFO_HOST] as const
+export type EarthOriginAPI = (typeof earthOriginAPIs)[number]
+export type IPCheckAPI = EarthOriginAPI | TraceIPCheckHost
 
 export const isTraceIPCheckHost = (api: string): api is TraceIPCheckHost =>
   (TRACE_IP_CHECK_HOSTS as readonly string[]).includes(api)
 
-const ipCheckAPIs: IPCheckAPI[] = [
-  ...Object.values(IP_INFO_API),
-  IPINFO_HOST,
-  ...TRACE_IP_CHECK_HOSTS,
-]
+const ipCheckAPIs: IPCheckAPI[] = [...earthOriginAPIs, ...TRACE_IP_CHECK_HOSTS]
 export const ipCheckAPIOptions = ipCheckAPIs.map((value) => ({ value, label: value }))
 
 export const ipCheckEndpointNotes = useStorage<Partial<Record<IPCheckAPI, string>>>(
