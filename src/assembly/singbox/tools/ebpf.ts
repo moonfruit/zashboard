@@ -25,13 +25,13 @@ export const toEbpfDiagnostics = (response: EBPFDiagnosticsResponse): EbpfDiagno
     tag: inbound.tag,
     state: inbound.state,
     dataPlane: [
-      inbound.localEnabled && inbound.localDataPlane,
-      inbound.sharedEnabled && inbound.sharedDataPlane,
+      inbound.local?.enabled && inbound.local.dataPlane,
+      inbound.shared?.enabled && inbound.shared.dataPlane,
     ]
       .filter(Boolean)
       .join(' / '),
-    udpSessions: Number(inbound.udpSessionCount),
-    lastError: inbound.lastError,
+    udpSessions: Number(inbound.udp?.sessionCount ?? 0),
+    lastError: inbound.recovery?.lastError ?? '',
     detail: toJson(EBPFInboundDiagnosticsSchema, inbound),
   })),
   kernelRuntime: response.kernelRuntime
@@ -39,5 +39,5 @@ export const toEbpfDiagnostics = (response: EBPFDiagnosticsResponse): EbpfDiagno
     : undefined,
 })
 
-export const fetchEbpfDiagnostics = async () =>
-  toEbpfDiagnostics(await api().getEBPFDiagnostics({}))
+export const fetchEbpfDiagnostics = async (deep = false) =>
+  toEbpfDiagnostics(await api().getEBPFDiagnostics({ deep }))

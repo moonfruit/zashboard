@@ -271,6 +271,7 @@ describe('accessor', () => {
     })
 
     expect(singboxConnectionAccessor.host(conn)).toBe('[2001:db8::1]:443')
+    expect(singboxConnectionAccessor.sniffHost(conn)).toBe('')
     expect(singboxConnectionAccessor.rule(conn)).toBe('final')
     expect(singboxConnectionAccessor.process(conn)).toBe('com.app')
   })
