@@ -46,7 +46,7 @@ const startedAt = Date.now() - 3_723_000
 let uplinkTotal = 0
 let downlinkTotal = 0
 
-const version = () => [...str(1, '1.15.0-alpha.6-reF1nd-moonfruit.2'), ...int(2, 5)]
+const version = () => [...str(1, '1.15.0-beta.1-reF1nd-moonfruit.1'), ...int(2, 7)]
 
 const status = () => {
   const up = 20_000 + Math.floor(Math.random() * 5000)
@@ -256,28 +256,25 @@ const unary = {
     logSubscribers.forEach((send) => send(logMessage([line], true)))
     return []
   },
-  GetEBPFDiagnostics: () => [
+  GetEBPFDiagnostics: (request) => [
     ...msg(1, [
-      ...int(1, 1),
-      ...int(2, Math.floor(Date.now() / 1000)),
+      ...int(2, Date.now()),
       ...str(3, 'ebpf-in'),
       ...str(4, 'normal'),
-      ...bool(5, true),
-      ...str(6, 'tc'),
-      ...bool(7, true),
-      ...str(8, 'cgroup'),
-      ...int(23, 42),
+      ...msg(111, [...bool(1, true), ...str(2, 'tc')]),
+      ...msg(112, [...bool(1, true), ...str(2, 'cgroup')]),
+      ...msg(115, int(1, 42)),
     ]),
     ...msg(1, [
-      ...int(1, 1),
       ...str(3, 'ebpf-lan'),
       ...str(4, 'needs_attention'),
-      ...bool(5, true),
-      ...str(6, 'xdp'),
-      ...str(11, 'attach eth1: operation not permitted'),
-      ...bool(15, true),
+      ...msg(111, [...bool(1, true), ...str(2, 'xdp')]),
+      ...msg(116, [...str(1, 'attach eth1: operation not permitted'), ...bool(6, true)]),
     ]),
-    ...msg(2, [...int(1, Math.floor(Date.now() / 1000)), ...str(3, 'bpffs not mounted')]),
+    ...(request.equals(dataFrame(bool(1, true)))
+      ? msg(2, [...int(1, Date.now()), ...str(3, 'bpffs not mounted')])
+      : []),
+    ...int(3, 40),
   ],
 }
 
@@ -423,7 +420,8 @@ const server = http.createServer((req, res) => {
     return
   }
 
-  req.resume()
+  const chunks = []
+  req.on('data', (chunk) => chunks.push(chunk))
   req.on('end', () => {
     res.writeHead(200, { ...cors, 'content-type': 'application/grpc-web+proto' })
     const handler = unary[method]
@@ -433,7 +431,7 @@ const server = http.createServer((req, res) => {
     }
     res.end(
       handler
-        ? Buffer.concat([dataFrame(handler()), trailerFrame()])
+        ? Buffer.concat([dataFrame(handler(Buffer.concat(chunks))), trailerFrame()])
         : trailerFrame(12, `${method} not mocked`),
     )
   })

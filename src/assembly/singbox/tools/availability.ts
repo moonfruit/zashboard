@@ -38,7 +38,7 @@ const follow = <M, V>(
   return { data, seen, error }
 }
 
-export const createEbpfRefresh = (fetch: () => Promise<EbpfDiagnostics>) => {
+export const createEbpfRefresh = (fetch: (deep: boolean) => Promise<EbpfDiagnostics>) => {
   const ebpf = shallowRef<EbpfDiagnostics>()
   const ebpfError = ref('')
   const ebpfLoading = ref(false)
@@ -58,7 +58,7 @@ export const createEbpfRefresh = (fetch: () => Promise<EbpfDiagnostics>) => {
 
     ebpfLoading.value = true
     try {
-      const result = await fetch()
+      const result = await fetch(!reset)
       if (current === generation) {
         ebpf.value = result
         ebpfError.value = ''

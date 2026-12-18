@@ -1,6 +1,6 @@
 import { createEbpfRefresh } from '@/assembly/singbox/tools/availability'
 import type { EbpfDiagnostics } from '@/assembly/singbox/tools/ebpf'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 const diag = (tag: string): EbpfDiagnostics => ({
   inbounds: [{ tag, state: 'active', dataPlane: '', udpSessions: 0, lastError: '', detail: null }],
@@ -8,6 +8,16 @@ const diag = (tag: string): EbpfDiagnostics => ({
 })
 
 describe('createEbpfRefresh', () => {
+  it('requests kernel runtime only on manual refresh', async () => {
+    const fetch = vi.fn().mockResolvedValue(diag('ebpf-in'))
+    const { refresh } = createEbpfRefresh(fetch)
+
+    await refresh(true, { reset: true })
+    await refresh(true, { reset: false })
+
+    expect(fetch.mock.calls).toEqual([[false], [true]])
+  })
+
   it('keeps the later-started refresh even if the earlier one resolves after it', async () => {
     const resolvers: ((value: EbpfDiagnostics) => void)[] = []
     const fetch = () => new Promise<EbpfDiagnostics>((resolve) => resolvers.push(resolve))

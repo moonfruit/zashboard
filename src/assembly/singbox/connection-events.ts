@@ -19,7 +19,7 @@ export const toRawConnection = (connection: PbConnection): SingboxConnectionRawM
   source: connection.source,
   destination: connection.destination,
   domain: connection.domain,
-  sniffHost: connection.sniffHost,
+  sniffHost: connection.sniffHost ?? '',
   protocol: connection.protocol,
   user: connection.user,
   fromOutbound: connection.fromOutbound,

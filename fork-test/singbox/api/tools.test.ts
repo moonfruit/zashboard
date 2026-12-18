@@ -85,11 +85,10 @@ describe('ebpf', () => {
           {
             tag: 'ebpf-in',
             state: 'running',
-            localEnabled: true,
-            localDataPlane: 'tc',
-            sharedEnabled: false,
-            udpSessionCount: 7n,
-            lastError: '',
+            local: { enabled: true, dataPlane: 'tc' },
+            shared: { enabled: false, dataPlane: 'xdp' },
+            udp: { sessionCount: 7n },
+            recovery: { lastError: 'attach failed' },
           },
         ],
         kernelRuntime: { observedAt: 1n, programsError: 'denied' },
@@ -102,9 +101,12 @@ describe('ebpf', () => {
       state: 'running',
       dataPlane: 'tc',
       udpSessions: 7,
-      lastError: '',
+      lastError: 'attach failed',
     })
-    expect(diagnostics.inbounds[0].detail).toMatchObject({ tag: 'ebpf-in', udpSessionCount: '7' })
+    expect(diagnostics.inbounds[0].detail).toMatchObject({
+      tag: 'ebpf-in',
+      udp: { sessionCount: '7' },
+    })
     expect(diagnostics.kernelRuntime).toMatchObject({ programsError: 'denied' })
   })
 
@@ -114,13 +116,17 @@ describe('ebpf', () => {
         inbounds: [
           {
             tag: 'ebpf-in',
-            lastErrorAt: 0n,
-            lastRecoveryAt: 1700000000n,
-            nextRetryAt: 1700000060n,
-            localBypassRuleSet: {
-              backendState: {
-                tc: { version: 3n, known: true },
-                xdp: { version: 0n, known: false },
+            recovery: {
+              lastErrorAt: 0n,
+              lastRecoveryAt: 1700000000n,
+              nextRetryAt: 1700000060n,
+            },
+            local: {
+              bypassRuleSet: {
+                backendState: {
+                  tc: { version: 3n, known: true },
+                  xdp: { version: 0n, known: false },
+                },
               },
             },
           },
@@ -128,11 +134,16 @@ describe('ebpf', () => {
       }),
     )
 
+    expect(diagnostics.inbounds[0]).toMatchObject({ dataPlane: '', udpSessions: 0, lastError: '' })
     expect(diagnostics.inbounds[0].detail).toMatchObject({
-      lastErrorAt: '0',
-      lastRecoveryAt: '1700000000',
-      nextRetryAt: '1700000060',
-      localBypassRuleSet: { backendState: { tc: { version: '3', known: true }, xdp: {} } },
+      recovery: {
+        lastErrorAt: '0',
+        lastRecoveryAt: '1700000000',
+        nextRetryAt: '1700000060',
+      },
+      local: {
+        bypassRuleSet: { backendState: { tc: { version: '3', known: true }, xdp: {} } },
+      },
     })
     expect(diagnostics.kernelRuntime).toBeUndefined()
   })
